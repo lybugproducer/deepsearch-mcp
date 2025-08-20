@@ -1,0 +1,108 @@
+package com.taihua.deepsearch.handler.querydecompose.impl;
+
+import com.taihua.deepsearch.config.impl.AgenticQueryDecomposePromptConfig;
+import com.taihua.deepsearch.handler.querydecompose.QueryDecomposeHandler;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.chat.prompt.SystemPromptTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.regex.*;
+
+/**
+ * AgenticQueryDecomposeHandler
+ *
+ * @author lybugproducer
+ * @since 2025/8/19 13:15
+ */
+@Component
+public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
+
+    @Autowired
+    private AgenticQueryDecomposePromptConfig config;
+
+    @Autowired
+    @Qualifier("decomposeThinkChatClient")
+    private ChatClient decomposeThinkChatClient;
+
+    @Autowired
+    @Qualifier("decomposeChatClient")
+    private ChatClient decomposeChatClient;
+
+    @Override
+    public List<String> decompose(String query) {
+        // think 思考
+        String thinkResult = think(query);
+
+        // decompose 分解
+        String queries = queryDecompose(thinkResult);
+
+        // regex 匹配
+        return match(queries);
+    }
+
+    private String think(String query) {
+        // 获取提示模板
+        PromptTemplate promptTemplate = new PromptTemplate(config.getDecomposeThinkPrompt());
+
+        // 替换 promptTemplate 中的占位符
+        Prompt prompt = promptTemplate.create(
+                Map.of("task", query, "retrieval_str", "")
+        );
+
+        // 调用模型
+        ChatResponse thinkResponse = decomposeThinkChatClient.prompt(prompt).call().chatResponse();
+
+        // 获取 thinkContent
+        return thinkResponse.getResult().getOutput().getText();
+    }
+
+    private String queryDecompose(String thinkResult) {
+        // 获取提示模板
+        PromptTemplate promptTemplate = new SystemPromptTemplate(config.getDecomposePrompt());
+
+        // 获取当前日期
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        String currentDate = simpleDateFormat.format(new Date());
+
+        // 构建系统消息
+        Message systemMessage = promptTemplate.createMessage(Map.of(
+                "current_date", currentDate,
+                "max_queries", config.getMaxQueries()
+        ));
+
+        // 构建用户消息
+        UserMessage userMessage = new UserMessage("思考结果：" + thinkResult);
+
+        // 构建完整提示词
+        Prompt decomposePrompt = new Prompt(List.of(systemMessage, userMessage));
+
+        // 调用模型
+        ChatResponse decomposeResponse = decomposeChatClient.prompt(decomposePrompt).call().chatResponse();
+
+        // 获取 decomposeContent
+        return decomposeResponse.getResult().getOutput().getText();
+    }
+
+    private List<String> match(String queries) {
+        List<String> result = new ArrayList<>();
+
+        Pattern pattern = Pattern.compile("- (.+)$", Pattern.MULTILINE);
+        Matcher matcher = pattern.matcher(queries);
+
+        while (matcher.find()) {
+            result.add(matcher.group(1).trim());
+        }
+
+        return result;
+    }
+
+}

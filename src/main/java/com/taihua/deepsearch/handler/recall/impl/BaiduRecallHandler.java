@@ -1,0 +1,79 @@
+package com.taihua.deepsearch.handler.recall.impl;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.taihua.deepsearch.config.impl.BaiduRecallConfig;
+import com.taihua.deepsearch.entity.Document;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.util.LinkedList;
+import java.util.List;
+
+/**
+ * BaiduRecallHandler
+ *
+ * @author lybugproducer
+ * @since 2025/8/19 13:27
+ */
+@Component
+public class BaiduRecallHandler extends AbstractRecallHandler {
+
+    @Autowired
+    private BaiduRecallConfig config;
+
+    @Override
+    protected HttpRequest buildRequest(ObjectMapper objectMapper, String query) {
+        ObjectNode requestBodyNode = objectMapper.createObjectNode();
+        requestBodyNode.put("query", query);
+        ArrayNode knowledgeSourceList = objectMapper.createArrayNode();
+        knowledgeSourceList.add("local");
+        knowledgeSourceList.add("online");
+        requestBodyNode.set("knowledgeSource", knowledgeSourceList);
+
+        String requestBody;
+        try {
+            requestBody = objectMapper.writeValueAsString(requestBodyNode);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        System.out.println("requestBody = " + requestBody);
+
+        return HttpRequest.newBuilder()
+                .uri(URI.create(config.getBaiduBaseUrl()))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                .build();
+    }
+
+    @Override
+    protected List<Document> parseResponse(ObjectMapper objectMapper, String responseBody) {
+        JsonNode rootNode;
+        try {
+            rootNode = objectMapper.readTree(responseBody);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+        JsonNode basicSearchList = rootNode.path("data").path("basicSearchList");
+
+        List<Document> documents = new LinkedList<>();
+        if (basicSearchList.isArray()) {
+            for (JsonNode node : basicSearchList) {
+                String content = node.path("content").asText();
+                String title = node.path("title").asText();
+                String url = node.path("url").asText();
+                documents.add(new Document(content, title, url));
+            }
+        }
+
+        return documents;
+    }
+
+}
