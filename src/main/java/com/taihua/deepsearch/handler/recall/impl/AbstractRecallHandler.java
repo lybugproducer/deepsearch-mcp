@@ -87,6 +87,9 @@ public abstract class AbstractRecallHandler implements RecallHandler {
 
 
     private List<Document> deduplicateDocuments(List<List<Document>> docList) {
+
+        System.out.println("docList.size() = " + docList.size());
+
         // 展平所有文档
         List<Document> allDocs = new ArrayList<>();
         for (List<Document> docs : docList) {
@@ -103,6 +106,8 @@ public abstract class AbstractRecallHandler implements RecallHandler {
                 seenContent.add(doc.getContent());
             }
         }
+
+        System.out.println("deduplicatedDocs.size() = " + deduplicatedDocs.size());
 
         return deduplicatedDocs;
     }

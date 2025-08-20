@@ -18,6 +18,8 @@ public abstract class AbstractRerankHandler implements RerankHandler {
                 .map(this::format)
                 .toList();
 
+        System.out.println("formattedDocuments.size() = " + formattedDocuments.size());
+
         return doRerank(formattedDocuments);
     }
 

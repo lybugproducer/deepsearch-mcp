@@ -60,6 +60,8 @@ public class AgenticVerifyHandler implements VerifyHandler {
         // 获取 responseJson
         String responseJson =  response.getResult().getOutput().getText();
 
+        System.out.println("responseJson = " + responseJson);
+
         // 解析 responseJson 并返回是否中断
         ObjectMapper objectMapper = new ObjectMapper();
         JsonNode rootNode;

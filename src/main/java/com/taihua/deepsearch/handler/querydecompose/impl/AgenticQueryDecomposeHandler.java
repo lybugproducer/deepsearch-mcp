@@ -99,7 +99,9 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
         Matcher matcher = pattern.matcher(queries);
 
         while (matcher.find()) {
-            result.add(matcher.group(1).trim());
+            String trim = matcher.group(1).trim();
+            System.out.println("trim = " + trim);
+            result.add(trim);
         }
 
         return result;

@@ -50,6 +50,8 @@ public class DeepSearchService {
             // 记录查询历史
             searchedQueryList.addAll(filteredQuery);
 
+            System.out.println("searchedQueryList.size() = " + searchedQueryList.size());
+
             // 调用 API 搜索
             List<Document> documentList = recallHandler.recallConcurrently(filteredQuery);
 
@@ -60,6 +62,8 @@ public class DeepSearchService {
 
             // 将结果追加至当前结果列表末尾
             resultList.addAll(rerankedList);
+
+            System.out.println("resultList.size() = " + resultList.size());
 
             // 判断是否需要结束循环
             if (verifyHandler.shouldBreak(query, searchedQueryList, resultList)) {

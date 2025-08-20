@@ -48,7 +48,7 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
             return null;
         }
 
-        System.out.println("requestBody.length = " + requestBody.length());
+        System.out.println("requestBody = " + requestBody);
 
         return HttpRequest.newBuilder()
                 .uri(URI.create(config.getBaiduBaseUrl()))
@@ -62,7 +62,6 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
         JsonNode rootNode;
         try {
             String responseBody = response.body();
-            System.out.println("responseBody.length = " + responseBody.length());
             rootNode = objectMapper.readTree(responseBody);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
@@ -78,6 +77,8 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
                 documents.add(new Document(content, title, url));
             }
         }
+
+        System.out.println("documents.size() = " + documents.size());
 
         return documents;
     }
