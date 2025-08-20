@@ -3,6 +3,8 @@ package com.taihua.deepsearch.handler.recall.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.taihua.deepsearch.entity.Document;
 import com.taihua.deepsearch.handler.recall.RecallHandler;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -20,9 +22,9 @@ public abstract class AbstractRecallHandler implements RecallHandler {
 
     private ExecutorService executor;
 
-    protected abstract HttpRequest buildRequest(ObjectMapper mapper, String query);
+    protected abstract HttpRequest buildRequest(String query);
 
-    protected abstract List<Document> parseResponse(ObjectMapper mapper, String responseBody);
+    protected abstract List<Document> parseResponse(HttpResponse<String> response);
 
     @Override
     public List<Document> recallConcurrently(List<String> filteredQuery) {
@@ -30,11 +32,11 @@ public abstract class AbstractRecallHandler implements RecallHandler {
             return new LinkedList<>();
         }
 
-        CountDownLatch latch = new CountDownLatch(filteredQuery.size());
-
         if (filteredQuery.size() == 1) {
             return search(filteredQuery.get(0));
         }
+
+        CountDownLatch latch = new CountDownLatch(filteredQuery.size());
 
         // 初始化线程池
         if (executor == null) {
@@ -68,20 +70,14 @@ public abstract class AbstractRecallHandler implements RecallHandler {
             // 创建 HttpClient
             HttpClient client = HttpClient.newHttpClient();
 
-            // 使用 ObjectMapper 构建请求体
-            ObjectMapper objectMapper = new ObjectMapper();
-            HttpRequest request = buildRequest(objectMapper, query);
+            // 构建请求
+            HttpRequest request = buildRequest(query);
 
             // 发送请求
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            // 获取响应体
-            String responseBody = response.body();
-
-            System.out.println("responseBody = " + responseBody);
-
-            // 解析响应体
-            return parseResponse(objectMapper, responseBody);
+            // 解析响应
+            return parseResponse(response);
 
         } catch (Exception e) {
             e.printStackTrace();

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.net.URI;
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -27,8 +28,11 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
     @Autowired
     private BaiduRecallConfig config;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Override
-    protected HttpRequest buildRequest(ObjectMapper objectMapper, String query) {
+    protected HttpRequest buildRequest(String query) {
         ObjectNode requestBodyNode = objectMapper.createObjectNode();
         requestBodyNode.put("query", query);
         ArrayNode knowledgeSourceList = objectMapper.createArrayNode();
@@ -44,7 +48,7 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
             return null;
         }
 
-        System.out.println("requestBody = " + requestBody);
+        System.out.println("requestBody.length = " + requestBody.length());
 
         return HttpRequest.newBuilder()
                 .uri(URI.create(config.getBaiduBaseUrl()))
@@ -54,9 +58,11 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
     }
 
     @Override
-    protected List<Document> parseResponse(ObjectMapper objectMapper, String responseBody) {
+    protected List<Document> parseResponse(HttpResponse<String> response) {
         JsonNode rootNode;
         try {
+            String responseBody = response.body();
+            System.out.println("responseBody.length = " + responseBody.length());
             rootNode = objectMapper.readTree(responseBody);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
