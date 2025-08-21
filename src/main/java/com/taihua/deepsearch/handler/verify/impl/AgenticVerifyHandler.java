@@ -27,7 +27,6 @@ import java.util.Map;
  * @since 2025/8/19 14:04
  */
 @Component
-@ConditionalOnProperty()
 public class AgenticVerifyHandler implements VerifyHandler {
 
     @Autowired
