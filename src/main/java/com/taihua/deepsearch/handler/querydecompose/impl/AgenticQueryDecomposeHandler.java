@@ -42,10 +42,14 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
     @Override
     public List<String> decompose(String query) {
         // think 思考
+        log.info("Now start the think stage to decompose the query: {}", query);
         String thinkResult = think(query);
+        log.info("Think result for query: {} is: {}", query, thinkResult);
 
         // decompose 分解
+        log.info("Now start the decompose stage for the query: {}", query);
         String queries = queryDecompose(thinkResult);
+        log.info("Decompose result for query: {} is: {}", query, queries);
 
         // regex 匹配
         return match(queries);
@@ -110,6 +114,7 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
 
         while (matcher.find()) {
             String trim = matcher.group(1).trim();
+            log.info("Found one sub-query: {}", trim);
             result.add(trim);
         }
 
