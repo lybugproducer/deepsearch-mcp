@@ -46,7 +46,7 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
         try {
             requestBody = objectMapper.writeValueAsString(requestBodyNode);
         } catch (JsonProcessingException e) {
-            e.printStackTrace();
+            log.error("Failed to build request body from JSON string: {}", requestBodyNode, e);
             return null;
         }
         log.info("The request body from BaiduRecallHandler for this sub-query is: {}", requestBody);

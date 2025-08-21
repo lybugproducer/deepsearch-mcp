@@ -2,6 +2,7 @@ package com.taihua.deepsearch.handler.querydecompose.impl;
 
 import com.taihua.deepsearch.config.impl.AgenticQueryDecomposePromptConfig;
 import com.taihua.deepsearch.handler.querydecompose.QueryDecomposeHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -24,6 +25,7 @@ import java.util.regex.*;
  * @since 2025/8/19 13:15
  */
 @Component
+@Slf4j
 public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
 
     @Autowired
@@ -60,6 +62,10 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
 
         // 调用模型
         ChatResponse thinkResponse = decomposeThinkChatClient.prompt(prompt).call().chatResponse();
+        if (thinkResponse == null) {
+            log.error("Think response failed to fetch");
+            return "";
+        }
 
         // 获取 thinkContent
         return thinkResponse.getResult().getOutput().getText();
@@ -87,6 +93,10 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
 
         // 调用模型
         ChatResponse decomposeResponse = decomposeChatClient.prompt(decomposePrompt).call().chatResponse();
+        if (decomposeResponse == null) {
+            log.error("Decompose response failed to fetch");
+            return "";
+        }
 
         // 获取 decomposeContent
         return decomposeResponse.getResult().getOutput().getText();

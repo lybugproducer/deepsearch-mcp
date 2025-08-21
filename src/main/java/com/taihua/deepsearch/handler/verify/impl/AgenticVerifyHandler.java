@@ -3,7 +3,6 @@ package com.taihua.deepsearch.handler.verify.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.taihua.deepsearch.config.AgenticPromptConfig;
 import com.taihua.deepsearch.config.impl.AgenticVerifyPromptConfig;
 import com.taihua.deepsearch.handler.verify.VerifyHandler;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +13,6 @@ import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.template.st.StTemplateRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
@@ -72,8 +70,13 @@ public class AgenticVerifyHandler implements VerifyHandler {
         // 调用模型
         ChatResponse response = verifyChatClient.prompt(prompt).call().chatResponse();
 
+        if (response == null) {
+            log.error("Failed to get response from agentic verifier");
+            return false;
+        }
+
         // 获取 responseJson
-        String responseJson =  response.getResult().getOutput().getText();
+        String responseJson = response.getResult().getOutput().getText();
 
         log.info("The response from agentic verifier: {}", responseJson);
 

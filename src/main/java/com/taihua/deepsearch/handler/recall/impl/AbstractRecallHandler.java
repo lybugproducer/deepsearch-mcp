@@ -1,11 +1,8 @@
 package com.taihua.deepsearch.handler.recall.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.taihua.deepsearch.entity.Document;
 import com.taihua.deepsearch.handler.recall.RecallHandler;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -82,7 +79,7 @@ public abstract class AbstractRecallHandler implements RecallHandler {
             return parseResponse(response);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to recall documents for query: {}", query, e);
             return new LinkedList<>();
         }
     }
