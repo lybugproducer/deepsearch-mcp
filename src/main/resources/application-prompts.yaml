@@ -70,7 +70,7 @@ verify-prompt: |
   - 已获取内容的摘要
 
   # CONTEXT
-  - 【当前日期】：{date}
+  - 【当前日期】：%date%
 
   # 评估步骤（请严格按顺序执行）
   你必须逐步完成以下三个步骤，并展示你的分析过程和推理逻辑：
@@ -129,8 +129,8 @@ verify-prompt: |
   `reason`: 简要的评估说明
 
   ## 输入信息
-  Original Query：{query}
-  Previous Sub Queries：{sub_queries}
-  Previous Summary：{content}
+  Original Query：%query%
+  Previous Sub Queries：%sub_queries%
+  Previous Summary：%content%
 
   Output：

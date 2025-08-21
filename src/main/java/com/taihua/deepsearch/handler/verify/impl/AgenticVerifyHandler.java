@@ -10,6 +10,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.template.st.StTemplateRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -43,8 +44,17 @@ public class AgenticVerifyHandler implements VerifyHandler {
 
         System.out.println("ShouldBreak Verify Start");
 
+        // 将占位符转换为 %% 格式 避免与 json 对象字符串的大括号冲突
+        StTemplateRenderer customRenderer = StTemplateRenderer.builder()
+                .startDelimiterToken('%')
+                .endDelimiterToken('%')
+                .build();
+
         // 获取提示模板
-        PromptTemplate promptTemplate = new PromptTemplate(config.getVerifyPrompt());
+        PromptTemplate promptTemplate = PromptTemplate.builder()
+                .template(config.getVerifyPrompt())
+                .renderer(customRenderer)
+                .build();
 
         System.out.println("Prompt template loaded");
 
