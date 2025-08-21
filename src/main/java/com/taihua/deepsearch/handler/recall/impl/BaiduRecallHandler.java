@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.taihua.deepsearch.config.impl.BaiduRecallConfig;
 import com.taihua.deepsearch.entity.Document;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +24,7 @@ import java.util.List;
  * @since 2025/8/19 13:27
  */
 @Component
+@Slf4j
 public class BaiduRecallHandler extends AbstractRecallHandler {
 
     @Autowired
@@ -47,8 +49,7 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
             e.printStackTrace();
             return null;
         }
-
-        System.out.println("requestBody = " + requestBody);
+        log.info("The request body from BaiduRecallHandler for this sub-query is: {}", requestBody);
 
         return HttpRequest.newBuilder()
                 .uri(URI.create(config.getBaiduBaseUrl()))
@@ -77,8 +78,7 @@ public class BaiduRecallHandler extends AbstractRecallHandler {
                 documents.add(new Document(content, title, url));
             }
         }
-
-        System.out.println("documents.size() = " + documents.size());
+        log.info("Recalled {} documents from BaiduRecallHandler for this sub-query", documents.size());
 
         return documents;
     }

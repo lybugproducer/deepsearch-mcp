@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.taihua.deepsearch.config.AgenticPromptConfig;
 import com.taihua.deepsearch.config.impl.AgenticVerifyPromptConfig;
 import com.taihua.deepsearch.handler.verify.VerifyHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -28,6 +29,7 @@ import java.util.Map;
  * @since 2025/8/19 14:04
  */
 @Component
+@Slf4j
 public class AgenticVerifyHandler implements VerifyHandler {
 
     @Autowired
@@ -41,8 +43,7 @@ public class AgenticVerifyHandler implements VerifyHandler {
     public boolean shouldBreak(String query,
                                List<String> searchedQueryList,
                                List<String> currentResultList) {
-
-        System.out.println("ShouldBreak Verify Start");
+        log.info("Now start to verify the termination of the query: {}", query);
 
         // 将占位符转换为 %% 格式 避免与 json 对象字符串的大括号冲突
         StTemplateRenderer customRenderer = StTemplateRenderer.builder()
@@ -56,13 +57,9 @@ public class AgenticVerifyHandler implements VerifyHandler {
                 .renderer(customRenderer)
                 .build();
 
-        System.out.println("Prompt template loaded");
-
         // 获取当前日期
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
         String currentDate = simpleDateFormat.format(new Date());
-
-        System.out.println("Current Date Got: " + currentDate);
 
         // 替换 promptTemplate 中的占位符
         Prompt prompt = promptTemplate.create(Map.of(
@@ -72,17 +69,13 @@ public class AgenticVerifyHandler implements VerifyHandler {
                 "date", currentDate
         ));
 
-        System.out.println("Prompt Created");
-
         // 调用模型
         ChatResponse response = verifyChatClient.prompt(prompt).call().chatResponse();
-
-        System.out.println("Response obtained");
 
         // 获取 responseJson
         String responseJson =  response.getResult().getOutput().getText();
 
-        System.out.println("responseJson = " + responseJson);
+        log.info("The response from agentic verifier: {}", responseJson);
 
         // 解析 responseJson 并返回是否中断
         ObjectMapper objectMapper = new ObjectMapper();

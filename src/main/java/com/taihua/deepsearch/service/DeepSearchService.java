@@ -6,6 +6,9 @@ import com.taihua.deepsearch.entity.Document;
 import com.taihua.deepsearch.handler.recall.RecallHandler;
 import com.taihua.deepsearch.handler.rerank.RerankHandler;
 import com.taihua.deepsearch.handler.verify.VerifyHandler;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +21,7 @@ import com.taihua.deepsearch.handler.querydecompose.QueryDecomposeHandler;
  * @since 2025/8/18 18:00
  */
 @Service
+@Slf4j
 public class DeepSearchService {
 
     @Autowired
@@ -39,38 +43,33 @@ public class DeepSearchService {
         for (int idx = 0; idx < maxLoop; idx++) {
             // 分解 query
             List<String> decomposedQuery = queryDecomposeHandler.decompose(query);
-
-            System.out.println("decomposedQuery.size = " + decomposedQuery.size());
+            log.info("The query: {} has been decomposed to {} sub-queries", query, decomposedQuery.size());
 
             // 去除已经检索过的 query
             List<String> filteredQuery = filter(decomposedQuery, searchedQueryList);
-
-            System.out.println("filteredQuery.size = " + filteredQuery.size());
+            log.info("The query: {} has been filtered to {} sub-queries", query, filteredQuery.size());
 
             // 记录查询历史
             searchedQueryList.addAll(filteredQuery);
-
-            System.out.println("searchedQueryList.size() = " + searchedQueryList.size());
+            log.info("The sub-queries for query: {} have been added to the searched list", query);
+            log.info("There have been {} sub-queries in the searched list", searchedQueryList.size());
 
             // 调用 API 搜索
             List<Document> documentList = recallHandler.recallConcurrently(filteredQuery);
-
-            System.out.println("documentList.size = " + documentList.size());
-
-            documentList.forEach(document -> {
-                System.out.println("document.getTitle() = " + document.getTitle());
-            });
+            log.info("The sub-queries for query: {} have been used to recall the documents", query);
+            log.info("There have been {} documents recalled", documentList.size());
 
             // 重排序
             List<String> rerankedList = rerankHandler.rerank(documentList);
+            log.info("The documents have been formatted and reranked");
 
             // 将结果追加至当前结果列表末尾
             resultList.addAll(rerankedList);
-
-            System.out.println("resultList.size() = " + resultList.size());
+            log.info("There have been {} documents gathered to the result list since the first loop", resultList.size());
 
             // 判断是否需要结束循环
             if (verifyHandler.shouldBreak(query, searchedQueryList, resultList)) {
+                log.info("The search for query: {} has been terminated by the verify handler", query);
                 break;
             }
         }

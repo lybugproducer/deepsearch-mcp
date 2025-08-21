@@ -7,6 +7,7 @@ import io.modelcontextprotocol.server.McpServerFeatures;
 import io.modelcontextprotocol.server.McpSyncServer;
 import io.modelcontextprotocol.server.transport.WebMvcSseServerTransportProvider;
 import io.modelcontextprotocol.spec.McpSchema;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,7 @@ import java.util.Map;
  * @author lybugproducer
  * @since 2025/8/18 18:00
  */
+@Slf4j
 @Configuration
 public class DeepSearchMcpConfig {
 
@@ -85,7 +87,7 @@ public class DeepSearchMcpConfig {
                         .tool(weekdayTool)
                         .callHandler((exchange, request) -> {
                             String query = (String) request.arguments().get("query");
-                            System.out.println("query = " + query);
+                            log.info("Received query: {}", query);
                             List<String> result = deepSearchService.deepSearch(query, maxLoop);
                             return McpSchema.CallToolResult.builder().textContent(result).build();
                         })

@@ -3,6 +3,7 @@ package com.taihua.deepsearch.handler.recall.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.taihua.deepsearch.entity.Document;
 import com.taihua.deepsearch.handler.recall.RecallHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 
@@ -18,6 +19,7 @@ import java.util.concurrent.*;
  * @author lybugproducer
  * @since 2025/8/19 13:30
  */
+@Slf4j
 public abstract class AbstractRecallHandler implements RecallHandler {
 
     private ExecutorService executor;
@@ -88,15 +90,11 @@ public abstract class AbstractRecallHandler implements RecallHandler {
 
     private List<Document> deduplicateDocuments(List<List<Document>> docList) {
 
-        System.out.println("docList.size() = " + docList.size());
-
         // 展平所有文档
         List<Document> allDocs = new ArrayList<>();
         for (List<Document> docs : docList) {
             allDocs.addAll(docs);
         }
-
-        System.out.println("allDocs.size() = " + allDocs.size());
 
         // 去重逻辑
         Set<String> seenContent = new HashSet<>();
@@ -105,11 +103,10 @@ public abstract class AbstractRecallHandler implements RecallHandler {
         for (Document doc : allDocs) {
             if (doc.getContent() != null && !seenContent.contains(doc.getContent())) {
                 deduplicatedDocs.add(doc);
+                log.info("The title of the recalled document is: {}", doc.getTitle());
                 seenContent.add(doc.getContent());
             }
         }
-
-        System.out.println("deduplicatedDocs.size() = " + deduplicatedDocs.size());
 
         return deduplicatedDocs;
     }
