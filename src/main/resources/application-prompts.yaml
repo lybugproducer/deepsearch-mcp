@@ -116,6 +116,18 @@ verify-prompt: |
   1. 首先清晰地展示你的分析和推理过程，明确说明评估的依据与逻辑。
   2. 如果现有摘要信息不完整，你需要提供一个启发式的扩展查询（rewrite_query），帮助后续模块弥补现有信息与用户需求之间的信息差距。
   3. 最终结果请以应用程序可解析的JSON格式返回，格式为：
+  {
+    "is_answer": 0,
+    "rewrite_query": "待扩展检索的具体信息",
+    "reason": "简要说明评估原因"
+  }
+  其中各字段含义：
+  `is_answer`: 1（完整）或 0（需要更多信息）
+  `rewrite_query`: 用于填补信息空白的具体查询
+  `reason`: 简要的评估说明
+  关于输出格式，有一个容易出错的地方，我们的程序会使用fasterxml的json解析库对你的输出结果进行解析。
+  因此，为保证解析正确，请勿在json对象外层添加MarkDown的json代码块标志```json ```。
+  错误的格式（外层添加json代码块标志）：
   ```json
   {
     "is_answer": 0,
@@ -123,11 +135,13 @@ verify-prompt: |
     "reason": "简要说明评估原因"
   }
   ```
-  其中各字段含义：
-  `is_answer`: 1（完整）或 0（需要更多信息）
-  `rewrite_query`: 用于填补信息空白的具体查询
-  `reason`: 简要的评估说明
-
+  正确的格式（直接输出json对象字符串）：
+  {
+    "is_answer": 0,
+    "rewrite_query": "待扩展检索的具体信息",
+    "reason": "简要说明评估原因"
+  }
+  
   ## 输入信息
   Original Query：%query%
   Previous Sub Queries：%sub_queries%
