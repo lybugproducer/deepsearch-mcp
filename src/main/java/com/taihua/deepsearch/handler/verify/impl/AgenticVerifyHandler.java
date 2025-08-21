@@ -40,12 +40,19 @@ public class AgenticVerifyHandler implements VerifyHandler {
     public boolean shouldBreak(String query,
                                List<String> searchedQueryList,
                                List<String> currentResultList) {
+
+        System.out.println("ShouldBreak Verify Start");
+
         // 获取提示模板
         PromptTemplate promptTemplate = new PromptTemplate(config.getVerifyPrompt());
+
+        System.out.println("Prompt template loaded");
 
         // 获取当前日期
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
         String currentDate = simpleDateFormat.format(new Date());
+
+        System.out.println("Current Date Got: " + currentDate);
 
         // 替换 promptTemplate 中的占位符
         Prompt prompt = promptTemplate.create(Map.of(
@@ -55,8 +62,12 @@ public class AgenticVerifyHandler implements VerifyHandler {
                 "date", currentDate
         ));
 
+        System.out.println("Prompt Created");
+
         // 调用模型
         ChatResponse response = verifyChatClient.prompt(prompt).call().chatResponse();
+
+        System.out.println("Response obtained");
 
         // 获取 responseJson
         String responseJson =  response.getResult().getOutput().getText();
