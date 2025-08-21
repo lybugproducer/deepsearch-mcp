@@ -87,7 +87,6 @@ public class DeepSearchMcpConfig {
                             String query = (String) request.arguments().get("query");
                             System.out.println("query = " + query);
                             List<String> result = deepSearchService.deepSearch(query, maxLoop);
-//                            System.out.println("result = " + result);
                             return McpSchema.CallToolResult.builder().textContent(result).build();
                         })
                         .build();

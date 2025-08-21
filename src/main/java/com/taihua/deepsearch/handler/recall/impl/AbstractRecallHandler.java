@@ -96,6 +96,8 @@ public abstract class AbstractRecallHandler implements RecallHandler {
             allDocs.addAll(docs);
         }
 
+        System.out.println("allDocs.size() = " + allDocs.size());
+
         // 去重逻辑
         Set<String> seenContent = new HashSet<>();
         List<Document> deduplicatedDocs = new ArrayList<>();

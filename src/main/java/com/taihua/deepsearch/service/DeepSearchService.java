@@ -57,6 +57,10 @@ public class DeepSearchService {
 
             System.out.println("documentList.size = " + documentList.size());
 
+            documentList.forEach(document -> {
+                System.out.println("document.getTitle() = " + document.getTitle());
+            });
+
             // 重排序
             List<String> rerankedList = rerankHandler.rerank(documentList);
 

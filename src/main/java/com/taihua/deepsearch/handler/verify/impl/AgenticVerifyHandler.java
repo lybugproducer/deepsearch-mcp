@@ -12,6 +12,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
@@ -26,6 +27,7 @@ import java.util.Map;
  * @since 2025/8/19 14:04
  */
 @Component
+@ConditionalOnProperty()
 public class AgenticVerifyHandler implements VerifyHandler {
 
     @Autowired
