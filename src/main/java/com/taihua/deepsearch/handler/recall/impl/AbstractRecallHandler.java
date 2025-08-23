@@ -8,7 +8,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.*;
-import java.util.concurrent.*;
 
 /**
  * AbstractRecallHandler
@@ -19,58 +18,26 @@ import java.util.concurrent.*;
 @Slf4j
 public abstract class AbstractRecallHandler implements RecallHandler {
 
-    private ExecutorService executor;
-
     protected abstract HttpRequest buildRequest(String query);
 
     protected abstract List<Document> parseResponse(HttpResponse<String> response);
 
     @Override
-    public List<Document> recallConcurrently(List<String> filteredQuery) {
-        if (filteredQuery == null || filteredQuery.isEmpty()) {
+    public List<Document> recall(String query) {
+        if (query == null || query.trim().isEmpty()) {
             return new LinkedList<>();
         }
 
-        if (filteredQuery.size() == 1) {
-            return search(filteredQuery.get(0));
-        }
-
-        CountDownLatch latch = new CountDownLatch(filteredQuery.size());
-
-        // 初始化线程池
-        if (executor == null) {
-            executor = Executors.newCachedThreadPool();
-        }
-
-        Map<String, List<Document>> resultMap = new ConcurrentHashMap<>();
-
-        for (String query : filteredQuery) {
-            executor.submit(() -> {
-                List<Document> docs = search(query);
-                resultMap.put(query, docs);
-                latch.countDown();
-            });
-        }
-
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-
-        // 收集结果
-        List<List<Document>> docList = new LinkedList<>(resultMap.values());
-
-        return deduplicateDocuments(docList);
-    }
-
-    private List<Document> search(String query) {
         try {
             // 创建 HttpClient
             HttpClient client = HttpClient.newHttpClient();
 
             // 构建请求
             HttpRequest request = buildRequest(query);
+            if (request == null) {
+                log.error("Failed to build request for query: {}", query);
+                return new LinkedList<>();
+            }
 
             // 发送请求
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -82,29 +49,5 @@ public abstract class AbstractRecallHandler implements RecallHandler {
             log.error("Failed to recall documents for query: {}", query, e);
             return new LinkedList<>();
         }
-    }
-
-
-    private List<Document> deduplicateDocuments(List<List<Document>> docList) {
-
-        // 展平所有文档
-        List<Document> allDocs = new ArrayList<>();
-        for (List<Document> docs : docList) {
-            allDocs.addAll(docs);
-        }
-
-        // 去重逻辑
-        Set<String> seenContent = new HashSet<>();
-        List<Document> deduplicatedDocs = new ArrayList<>();
-
-        for (Document doc : allDocs) {
-            if (doc.getContent() != null && !seenContent.contains(doc.getContent())) {
-                deduplicatedDocs.add(doc);
-                log.info("The title of the recalled document is: {}", doc.getTitle());
-                seenContent.add(doc.getContent());
-            }
-        }
-
-        return deduplicatedDocs;
     }
 }

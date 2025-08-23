@@ -15,4 +15,9 @@ public class DoNothingQueryDecomposeHandler implements QueryDecomposeHandler {
     public List<String> decompose(String query) {
         return List.of(query);
     }
+
+    @Override
+    public List<String> decompose(String query, List<String> historicalResults) {
+        return List.of(query);
+    }
 }

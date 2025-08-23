@@ -12,6 +12,12 @@ import java.util.List;
  */
 public interface RecallHandler {
 
-    List<Document> recallConcurrently(List<String> filteredQuery);
+    /**
+     * 召回文档
+     * 
+     * @param query 查询字符串
+     * @return 召回的文档列表
+     */
+    List<Document> recall(String query);
 
 }

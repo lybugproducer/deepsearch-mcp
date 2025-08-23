@@ -3,7 +3,7 @@ package com.taihua.deepsearch.service;
 import java.util.*;
 
 import com.taihua.deepsearch.entity.Document;
-import com.taihua.deepsearch.handler.recall.RecallHandler;
+import com.taihua.deepsearch.handler.recall.RecallManager;
 import com.taihua.deepsearch.handler.rerank.RerankHandler;
 import com.taihua.deepsearch.handler.verify.VerifyHandler;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +29,7 @@ public class DeepSearchService {
     private RerankHandler rerankHandler;
 
     @Autowired
-    private RecallHandler recallHandler;
+    private RecallManager recallManager;
 
     @Autowired
     private VerifyHandler verifyHandler;
@@ -39,8 +39,15 @@ public class DeepSearchService {
         List<String> resultList = new LinkedList<>();
 
         for (int idx = 0; idx < maxLoop; idx++) {
-            // 分解 query
-            List<String> decomposedQuery = queryDecomposeHandler.decompose(query);
+            // 分解 query（从第二轮开始传递历史检索结果）
+            List<String> decomposedQuery;
+            if (idx == 0) {
+                // 第一轮，没有历史结果
+                decomposedQuery = queryDecomposeHandler.decompose(query);
+            } else {
+                // 第二轮及以后，传递历史检索结果
+                decomposedQuery = queryDecomposeHandler.decompose(query, resultList);
+            }
             log.info("The query: {} has been decomposed to {} sub-queries", query, decomposedQuery.size());
 
             // 去除已经检索过的 query
@@ -53,7 +60,7 @@ public class DeepSearchService {
             log.info("There have been {} sub-queries in the searched list", searchedQueryList.size());
 
             // 调用 API 搜索
-            List<Document> documentList = recallHandler.recallConcurrently(filteredQuery);
+            List<Document> documentList = recallManager.recallConcurrently(filteredQuery);
             log.info("The sub-queries for query: {} have been used to recall the documents", query);
             log.info("There have been {} documents recalled", documentList.size());
 

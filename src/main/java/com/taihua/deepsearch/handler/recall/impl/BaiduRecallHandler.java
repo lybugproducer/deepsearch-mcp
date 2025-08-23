@@ -9,6 +9,7 @@ import com.taihua.deepsearch.config.impl.BaiduRecallConfig;
 import com.taihua.deepsearch.entity.Document;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
@@ -24,6 +25,7 @@ import java.util.List;
  * @since 2025/8/19 13:27
  */
 @Component
+@ConditionalOnProperty(name = "recall.baidu.enabled", havingValue = "true", matchIfMissing = false)
 @Slf4j
 public class BaiduRecallHandler extends AbstractRecallHandler {
 

@@ -41,9 +41,17 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
 
     @Override
     public List<String> decompose(String query) {
+        return decompose(query, Collections.emptyList());
+    }
+
+    @Override
+    public List<String> decompose(String query, List<String> historicalResults) {
+        // 构建历史检索结果字符串
+        String retrievalStr = buildRetrievalString(historicalResults);
+        
         // think 思考
         log.info("Now start the think stage to decompose the query: {}", query);
-        String thinkResult = think(query);
+        String thinkResult = think(query, retrievalStr);
         log.info("Think result for query: {} is: {}", query, thinkResult);
 
         // decompose 分解
@@ -55,13 +63,13 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
         return match(queries);
     }
 
-    private String think(String query) {
+    private String think(String query, String retrievalStr) {
         // 获取提示模板
         PromptTemplate promptTemplate = new PromptTemplate(config.getDecomposeThinkPrompt());
 
         // 替换 promptTemplate 中的占位符
         Prompt prompt = promptTemplate.create(
-                Map.of("task", query, "retrieval_str", "")
+                Map.of("task", query, "retrieval_str", retrievalStr)
         );
 
         // 调用模型
@@ -119,6 +127,25 @@ public class AgenticQueryDecomposeHandler implements QueryDecomposeHandler {
         }
 
         return result;
+    }
+
+    /**
+     * 构建历史检索结果的字符串表示
+     * 
+     * @param historicalResults 历史检索结果列表
+     * @return 格式化后的字符串
+     */
+    private String buildRetrievalString(List<String> historicalResults) {
+        if (historicalResults == null || historicalResults.isEmpty()) {
+            return "无历史检索结果";
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < historicalResults.size(); i++) {
+            sb.append(String.format("%d. %s\n", i + 1, historicalResults.get(i)));
+        }
+        
+        return sb.toString().trim();
     }
 
 }
